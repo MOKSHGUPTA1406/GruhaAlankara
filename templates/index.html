@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Gruha Alankara{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h1 class="hero-title">Transform Your Space with <span class="accent-text">AI</span></h1>
+    <p class="hero-subtitle">Personalized interior designs powered by intelligent agents</p>
+
+    <div class="hero-actions">
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Start Designing</a>
+        <a href="#tools" class="btn btn-outline">Learn More</a>
+    </div>
+</div>
+
+<div id="tools" class="container mb-4">
+    <h2 class="section-title">Intelligent Design Tools</h2>
+
+    <div class="grid-auto-fit">
+        <div class="card">
+            <div class="card-icon">
+                <i class="fas fa-camera"></i>
+            </div>
+            <h3 class="card-title">Room Analyzer</h3>
+            <p class="card-text">Upload a photo and our AI extracts dimensions, lighting, and structural features
+                automatically.</p>
+            <div><a href="{{ url_for('camera') }}" class="btn-text">Try Now <i class="fas fa-arrow-right"></i></a></div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">
+                <i class="fas fa-palette"></i>
+            </div>
+            <h3 class="card-title">Style Suggester</h3>
+            <p class="card-text">Get personalized style recommendations based on your preferences and current design
+                trends.</p>
+            <div><a href="{{ url_for('design') }}" class="btn-text">Explore Styles <i
+                        class="fas fa-arrow-right"></i></a></div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">
+                <i class="fas fa-cube"></i>
+            </div>
+            <h3 class="card-title">3D Visualization</h3>
+            <p class="card-text">Preview your room in realistic 3D and AR before making any changes or purchases.</p>
+            <div><a href="{{ url_for('camera') }}" class="btn-text">View Demo <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">
+                <i class="fas fa-couch"></i>
+            </div>
+            <h3 class="card-title">Furniture Optimizer</h3>
+            <p class="card-text">Optimal furniture placement suggestions for maximum space efficiency and aesthetics.
+            </p>
+            <div><a href="{{ url_for('design') }}" class="btn-text">Optimize <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+            <h3 class="card-title">Budget Planner</h3>
+            <p class="card-text">Smart budget allocation across furniture, decor, and materials with savings tips.</p>
+            <div><a href="{{ url_for('design') }}" class="btn-text">Plan Budget <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">
+                <i class="fas fa-video"></i>
+            </div>
+            <h3 class="card-title">Live AR Camera</h3>
+            <p class="card-text">Place furniture in real-time using your device camera with instant AR visualization.
+            </p>
+            <div><a href="{{ url_for('camera') }}" class="btn-text">Try AR <i class="fas fa-arrow-right"></i></a></div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-4 mt-4">
+    <h2 class="section-title">Popular Design Styles</h2>
+    <p class="text-center text-secondary mb-4">Choose your favorite style and let AI create your perfect space</p>
+
+    <div class="style-grid">
+        {% set styles = [
+        ('Scandinavian', 'scandinavian.png', 'fa-snowflake'),
+        ('Modern Minimalist', 'minimalist.png', 'fa-cube'),
+        ('Bohemian', 'bohemian.png', 'fa-leaf'),
+        ('Industrial', 'industrial.png', 'fa-building'),
+        ('Mid-Century', 'midcentury.png', 'fa-couch'),
+        ('Coastal', 'coastal.png', 'fa-water'),
+        ('Farmhouse', 'farmhouse.png', 'fa-home'),
+        ('Traditional', 'traditional.png', 'fa-chess-rook')
+        ] %}
+        {% for style, img, icon in styles %}
+        <div class="style-card text-center"
+            style="background-color: var(--bg-secondary); overflow: hidden; position: relative; min-height: 250px;">
+            <img src="{{ url_for('static', filename='images/' ~ img) }}" alt="{{ style }}"
+                style="width:100%; height:100%; object-fit: cover; position: absolute; top:0; left:0; opacity: 0.8; transition: opacity 0.3s; z-index: 1;">
+            <div
+                style="position: absolute; bottom: 0; left: 0; right: 0; z-index: 10; padding: 15px; background: linear-gradient(to top, rgba(0,0,0,0.95), rgba(0,0,0,0.5), transparent); width: 100%; box-sizing: border-box;">
+                <h4
+                    style="color:white; margin-bottom: 0.5rem; text-shadow: 1px 1px 3px rgba(0,0,0,0.9); font-size: 1.1rem;">
+                    <i class="fas {{ icon }}"></i><br>{{ style }}
+                </h4>
+                <a href="{{ url_for('design') }}?style={{ style | urlencode }}" class="btn btn-primary"
+                    style="padding: 0.35rem 1rem; font-size: 0.8rem; border: 1px solid rgba(255,255,255,0.2); text-decoration: none; display: inline-block;">
+                    <i class="fas fa-check"></i> Select Style
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

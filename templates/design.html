@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block title %}Design Studio - Gruha Alankara{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-4">
+    <div class="text-center mb-4">
+        <h2 class="section-title">Design Studio</h2>
+        <p class="text-secondary">Welcome to your personal AI interior design space, {{ current_user.username }}.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 300px 1fr; gap: 2rem;">
+
+        <div class="card" style="height: auto;">
+            <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;"><i
+                    class="fas fa-sliders-h"></i> Generate New Design</h3>
+
+            <form id="generateDesignForm">
+                <div class="mb-4">
+                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Room
+                        Photo</label>
+                    <input type="file" id="room_image" name="image" accept="image/*" required
+                        style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-main); color: white;">
+                </div>
+
+                <div class="mb-4">
+                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Style
+                        Theme</label>
+                    <select id="style_theme" name="style_theme"
+                        style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-main); color: white;">
+                        <option value="Modern Minimalist">Modern Minimalist</option>
+                        <option value="Scandinavian">Scandinavian</option>
+                        <option value="Industrial">Industrial</option>
+                        <option value="Bohemian">Bohemian</option>
+                        <option value="Mid-Century">Mid-Century</option>
+                        <option value="Coastal">Coastal</option>
+                        <option value="Farmhouse">Farmhouse</option>
+                        <option value="Traditional">Traditional</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Budget
+                        ($)</label>
+                    <input type="number" id="budget" name="budget" value="5000"
+                        style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-main); color: white;">
+                </div>
+
+                <div class="mb-4">
+                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Room
+                        Type</label>
+                    <select id="room_type" name="room_type"
+                        style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-main); color: white;">
+                        <option value="Living Room">Living Room</option>
+                        <option value="Bedroom">Bedroom</option>
+                        <option value="Kitchen">Kitchen</option>
+                        <option value="Bathroom">Bathroom</option>
+                        <option value="Office">Office</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="generateBtn" class="btn btn-primary"
+                    style="width: 100%; justify-content: center;">
+                    <i class="fas fa-magic"></i> Generate Design
+                </button>
+            </form>
+        </div>
+
+        <div>
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); margin-bottom: 2rem; padding-bottom: 1rem;">
+                <h3 style="color: var(--text-primary); margin: 0;"><i class="fas fa-folder-open"></i> My Saved Designs
+                </h3>
+            </div>
+
+            {% if designs %}
+            <div class="grid-auto-fit">
+                {% for design in designs %}
+                <div class="card">
+                    {% set design_data = design.design_data|from_json %}
+                    {% if design_data.get('thumb_image') %}
+                    <img src="{{ design_data.thumb_image }}" loading="lazy" class="img-fluid rounded mb-3"
+                        style="object-fit: cover; height: 150px; width: 100%;" alt="Room Thumbnail"
+                        onerror="this.style.display='none'">
+                    {% elif design_data.get('input_image') %}
+                    <img src="{{ design_data.input_image }}" loading="lazy" class="img-fluid rounded mb-3"
+                        style="object-fit: cover; height: 150px; width: 100%;" alt="Room Thumbnail"
+                        onerror="this.style.display='none'">
+                    {% endif %}
+                    <h4>{{ design.title }}</h4>
+                    <p class="text-secondary mb-2">{{ design.room_type }}</p>
+                    <p class="text-secondary" style="font-size: 0.85rem;"><i class="far fa-clock"></i> {{
+                        design.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                    <div class="mt-4"><a href="{{ url_for('view_design', design_id=design.id) }}"
+                            class="btn btn-outline" style="width: 100%; justify-content: center;">View Details</a></div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if pagination and pagination.pages > 1 %}
+            <div class="mt-4" style="display: flex; justify-content: center; align-items: center; gap: 1rem;">
+                {% if pagination.has_prev %}
+                <a href="{{ url_for('design', page=pagination.prev_num) }}" class="btn btn-outline"
+                    style="padding: 0.5rem 1rem;"><i class="fas fa-chevron-left"></i> Previous</a>
+                {% endif %}
+
+                <span style="color: var(--text-secondary);">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+
+                {% if pagination.has_next %}
+                <a href="{{ url_for('design', page=pagination.next_num) }}" class="btn btn-outline"
+                    style="padding: 0.5rem 1rem;">Next <i class="fas fa-chevron-right"></i></a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div class="card text-center" style="padding: 4rem;">
+                <i class="fas fa-image fa-4x mb-4" style="color: var(--border-subtle);"></i>
+                <h3>No designs yet</h3>
+                <p class="text-secondary mb-4">Start by taking a picture of your room with the Live AR Camera or upload
+                    an image.</p>
+                <a href="{{ url_for('camera') }}" class="btn btn-primary"><i class="fas fa-video"></i> Open Camera</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const socket = io();
+        let socketId = null;
+
+        socket.on('connect', () => {
+            socketId = socket.id;
+        });
+
+        socket.on('progress', (data) => {
+            const btn = document.getElementById('generateBtn');
+            if (btn && btn.disabled) {
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + data.message;
+            }
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const styleParam = urlParams.get('style');
+        if (styleParam) {
+            const styleSelect = document.getElementById('style_theme');
+            if (styleSelect) {
+                for (let i = 0; i < styleSelect.options.length; i++) {
+                    if (styleSelect.options[i].value === styleParam) {
+                        styleSelect.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+        }
+
+        const form = document.getElementById('generateDesignForm');
+        if (form) {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const btn = document.getElementById('generateBtn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Initializing...';
+                btn.disabled = true;
+
+                const formData = new FormData(form);
+                if (socketId) {
+                    formData.append('socket_id', socketId);
+                }
+
+                try {
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                    const response = await fetch('/api/upload_capture', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken
+                        },
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        window.location.href = `/design/${data.design_id}`;
+                    } else {
+                        alert(data.error || 'Failed to generate design.');
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('A network error occurred.');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

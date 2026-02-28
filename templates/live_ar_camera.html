@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Live AR Camera - Gruha Alankara{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-4">
+    <div class="text-center mb-4">
+        <h2 class="section-title">Live AR Camera</h2>
+        <p class="text-secondary">Capture your room to begin AI-powered AR styling.</p>
+    </div>
+
+    <div class="camera-container text-center">
+        <div id="camera-error" class="alert alert-error" style="display: none; margin-bottom: 1rem;">
+            Unable to access camera. Please check your permissions.
+        </div>
+
+        <video id="camera-video" class="video-feed" autoplay playsinline muted></video>
+
+        <canvas id="camera-canvas" style="display: none;"></canvas>
+
+        <img id="capture-preview" class="video-feed" style="display: none;" alt="Captured Frame">
+
+        <div class="camera-controls">
+            <button id="btn-start" class="btn btn-outline" style="display: none;">
+                <i class="fas fa-video"></i> Start Camera
+            </button>
+            <button id="btn-capture" class="btn btn-primary">
+                <i class="fas fa-camera"></i> Capture Frame
+            </button>
+            <button id="btn-retake" class="btn btn-outline" style="display: none;">
+                <i class="fas fa-redo"></i> Retake
+            </button>
+            <button id="btn-analyze" class="btn btn-primary" style="display: none;">
+                <i class="fas fa-magic"></i> Analyze Room
+            </button>
+        </div>
+
+        <div id="upload-status" class="mt-4" style="color: var(--text-secondary); display: none;">
+            <i class="fas fa-spinner fa-spin"></i> Processing image...
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+{% endblock %}

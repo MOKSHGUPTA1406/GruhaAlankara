@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Database
+*.db
+
+# Static Uploads (User Data)
+static/uploads/*
+!static/uploads/.keep
+
+# Project Specific
+.gemini/
+.agents/
+brain/
+*.log
+tmp/
