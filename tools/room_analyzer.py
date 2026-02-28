@@ -1,27 +1,45 @@
 import os
+import requests
+import io
 from functools import lru_cache
 from typing import Dict, Any
 from PIL import Image, ImageStat
-import torch
-from transformers import pipeline
 
 class RoomAnalyzer:
     def __init__(self):
-        print("Loading Vision Transformer model for dynamic room analysis...")
-        try:
-            self.classifier = pipeline(task="image-classification", model="google/vit-base-patch16-224")
-            self.model_loaded = True
-        except Exception as e:
-            print(f"Failed to load transformer model: {e}")
-            self.model_loaded = False
+        print("Using Hugging Face Inference API for dynamic room analysis (Memory Optimized)...")
+        self.api_url = "https://api-inference.huggingface.co/models/google/vit-base-patch16-224"
+        self.api_token = os.environ.get('HF_TOKEN')
         
+    def _query_api(self, image_bytes):
+        if not self.api_token:
+            return None
+        
+        headers = {"Authorization": f"Bearer {self.api_token}"}
+        try:
+            response = requests.post(self.api_url, headers=headers, data=image_bytes, timeout=10)
+            return response.json()
+        except Exception as e:
+            print(f"API Error: {e}")
+            return None
+
     @lru_cache(maxsize=128)
     def analyze_image(self, image_path: str) -> Dict[str, Any]:
-        if not os.path.exists(image_path):
-            raise FileNotFoundError(f"Image not found at path: {image_path}")
-            
+        if not image_path.startswith('http'):
+             if not os.path.exists(image_path):
+                raise FileNotFoundError(f"Image not found at path: {image_path}")
+        
         try:
-            with Image.open(image_path) as img:
+            if image_path.startswith('http'):
+                response = requests.get(image_path)
+                img_data = response.content
+                img = Image.open(io.BytesIO(img_data))
+            else:
+                with open(image_path, 'rb') as f:
+                    img_data = f.read()
+                img = Image.open(io.BytesIO(img_data))
+                
+            with img:
                 width, height = img.size
                 stat = ImageStat.Stat(img)
                 brightness = stat.mean[0] if len(stat.mean) > 0 else 128
@@ -43,13 +61,15 @@ class RoomAnalyzer:
                 detected_objects = []
                 detected_scene = "room"
                 
-                if self.model_loaded:
-                    results = self.classifier(img)
-                    top_predictions = [res['label'].split(',')[0] for res in results[:3]]
+                # Use HF API for object detection (classification)
+                api_results = self._query_api(img_data)
+                if api_results and isinstance(api_results, list):
+                    top_predictions = [res['label'].split(',')[0] for res in api_results[:3]]
                     detected_objects = top_predictions
-                    
                     if len(top_predictions) > 0:
                         detected_scene = f"A space containing {', '.join(top_predictions[:2])}"
+                else:
+                    print("Falling back to generic room description (Check HF_TOKEN)")
 
                 small_img = img.copy().convert('RGB')
                 small_img.thumbnail((150, 150))
@@ -85,6 +105,7 @@ class RoomAnalyzer:
                 }
             }
         except Exception as e:
+            print(f"RoomAnalyzer Error: {e}")
             return {
                 "dimensions": {"width_ft": 15.0, "length_ft": 20.0, "height_ft": 9.0, "area_sq_ft": 300.0},
                 "lighting": {"quality": "moderate", "brightness_score": 128, "recommendation": "Mocked lighting logic."},

@@ -34,7 +34,8 @@ Gruha Alankara is a sophisticated web application that leverages Advanced Vision
 3. **Configure Environment Variables**:
    ```bash
    cp .env.example .env
-   # Edit .env and set your SECRET_KEY and DATABASE_URL
+   # Edit .env and set your SECRET_KEY, DATABASE_URL, and CLOUDINARY_URL
+   # NEW: Set HF_TOKEN (Get at hf.co/settings/tokens) to fix Render OOM errors.
    ```
 
 4. **Install dependencies**:
@@ -52,6 +53,23 @@ Gruha Alankara is a sophisticated web application that leverages Advanced Vision
    python app.py
    ```
    Access the app at `http://127.0.0.1:5000`.
+
+## Deployment (Free Tier)
+
+This project is optimized for **Render.com**:
+
+1.  **Push to GitHub**:
+    ```bash
+    git push origin main
+    ```
+2.  **Create a New Web Service** on Render and connect your repository.
+3.  **Environment Variables**: In the Render Dashboard, add the following from your `.env`:
+    - `FLASK_ENV`: `production`
+    - `SECRET_KEY`: `(Generated Key)`
+    - `DATABASE_URL`: `(Neon Connection String)`
+    - `CLOUDINARY_URL`: `(Cloudinary Environment Variable String)`
+4.  **Build Command**: `pip install -r requirements.txt`
+5.  **Start Command**: `gunicorn --worker-class eventlet -w 1 app:app`
 
 ## GitHub Deployment Readiness
 The codebase has been meticulously cleaned for production:
