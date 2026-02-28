@@ -1,8 +1,10 @@
 import os
+import sys
+import logging
 from functools import wraps
 from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, session
 from werkzeug.utils import secure_filename
-from models import db, User, Design
+from models import db, User, Design, Furniture, Booking
 from tools.room_analyzer import RoomAnalyzer
 from agents.interior_agent import InteriorDesignAgent
 from PIL import Image
@@ -37,6 +39,17 @@ socketio = SocketIO(app, cors_allowed_origins="*")
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 db.init_app(app)
+# Ensure tables are created on startup (Fixes "Relation not found" errors)
+with app.app_context():
+    db_uri = app.config.get('SQLALCHEMY_DATABASE_URI', 'No URI')
+    masked_uri = db_uri.split('@')[-1] if db_uri and '@' in db_uri else 'No URI'
+    sys.stderr.write(f"\n>>> DATABASE INIT START: {masked_uri}\n")
+    try:
+        db.create_all()
+        sys.stderr.write(">>> DATABASE INIT: db.create_all() completed successfully.\n")
+    except Exception as e:
+        sys.stderr.write(f">>> DATABASE INIT ERROR: {str(e)}\n")
+    sys.stderr.flush()
 
 room_analyzer = RoomAnalyzer()
 interior_agent = InteriorDesignAgent(room_analyzer)
@@ -67,6 +80,26 @@ def from_json_filter(value):
         return json.loads(value)
     except:
         return {}
+
+@app.route('/debug-db')
+def debug_db():
+    from sqlalchemy import inspect
+    inspector = inspect(db.engine)
+    tables = inspector.get_table_names()
+    return jsonify({
+        'tables': tables,
+        'uri_configured': bool(app.config.get('SQLALCHEMY_DATABASE_URI')),
+        'env': os.environ.get('FLASK_ENV', 'default')
+    })
+
+@app.route('/api/init-db', methods=['POST'])
+def manual_init_db():
+    try:
+        with app.app_context():
+            db.create_all()
+        return jsonify({'status': 'success', 'message': 'Database initialized manually'})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
 
 @app.route('/')
 def index():
